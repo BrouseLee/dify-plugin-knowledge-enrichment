@@ -1,0 +1,84 @@
+identity:
+  name: check_duplicate
+  author: brouselee
+  label:
+    en_US: Check Duplicate
+    zh_Hans: 精确查重
+description:
+  human:
+    en_US: Compare text with a bounded set of original UTF-8 documents in a knowledge base.
+    zh_Hans: 在有限范围内读取知识库 UTF-8 原始文档并精确比较正文。
+  llm: Read original text to report duplicate, not_found, inconclusive, or rejected with evidence and scan coverage.
+parameters:
+  - name: dataset_id
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Knowledge base UUID
+      zh_Hans: 知识库 UUID
+    human_description:
+      en_US: The UUID of an initialized internal Classic knowledge base in the provider's allowlist.
+      zh_Hans: 提供商允许清单中已初始化的内部 Classic 知识库 UUID。
+    llm_description: UUID of the allowed Dify knowledge base.
+  - name: text
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Candidate text
+      zh_Hans: 待查正文
+    human_description:
+      en_US: Supply non-blank UTF-8 text of up to 1 MiB.
+      zh_Hans: 提供非空白且不超过 1 MiB 的 UTF-8 正文。
+    llm_description: Candidate document text, up to 1 MiB encoded as UTF-8.
+  - name: match_mode
+    type: select
+    required: false
+    form: form
+    default: normalized
+    label:
+      en_US: Match mode
+      zh_Hans: 匹配方式
+    human_description:
+      en_US: Raw compares UTF-8 bytes. Normalized applies NFC and unifies line endings.
+      zh_Hans: raw 比较 UTF-8 原始字节。normalized 使用 NFC 并统一换行符。
+    options:
+      - value: raw
+        label:
+          en_US: Raw bytes
+          zh_Hans: 原始字节
+      - value: normalized
+        label:
+          en_US: Normalized text
+          zh_Hans: 规范文本
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    fingerprint:
+      type: string
+    normalization_version:
+      type: string
+    match_mode:
+      type: string
+    matched_document_ids:
+      type: array
+      items:
+        type: string
+    evidence_type:
+      type: string
+    checked_documents:
+      type: number
+    coverage:
+      type: object
+    message:
+      type: string
+    error_code:
+      type: string
+    result:
+      type: object
+extra:
+  python:
+    source: tools/check_duplicate.py

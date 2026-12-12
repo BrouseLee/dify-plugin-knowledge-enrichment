@@ -1,0 +1,61 @@
+identity:
+  name: get_indexing_status
+  author: brouselee
+  label:
+    en_US: Get Indexing Status
+    zh_Hans: 查询索引状态
+description:
+  human:
+    en_US: Check a Dify indexing batch once and optionally filter by document UUID.
+    zh_Hans: 查询一次 Dify 索引批次状态，可按文档 UUID 筛选。
+  llm: Query a Dify indexing batch. Use the batch from a write receipt.
+parameters:
+  - name: dataset_id
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Knowledge base UUID
+      zh_Hans: 知识库 UUID
+    human_description:
+      en_US: UUID of the allowed knowledge base that contains the batch.
+      zh_Hans: 批次所属且在提供商允许范围内的知识库 UUID。
+    llm_description: Allowed knowledge base UUID from the write receipt.
+  - name: batch
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Index batch ID
+      zh_Hans: 索引批次 ID
+    human_description:
+      en_US: Batch ID from the write receipt.
+      zh_Hans: 写入回执中的批次 ID。
+    llm_description: Batch identifier from Dify.
+  - name: document_id
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Document UUID
+      zh_Hans: 文档 UUID
+    human_description:
+      en_US: Optionally return only the matching document from the batch.
+      zh_Hans: 可选，仅返回批次内 UUID 匹配的文档。
+    llm_description: Optional document UUID used to filter the batch.
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    indexing_status:
+      type: string
+    batch:
+      type: string
+    document_id:
+      type: string
+    result:
+      type: object
+extra:
+  python:
+    source: tools/get_indexing_status.py

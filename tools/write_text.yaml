@@ -1,0 +1,61 @@
+identity:
+  name: write_text
+  author: brouselee
+  label:
+    en_US: Write Text
+    zh_Hans: 写入文本
+description:
+  human:
+    en_US: Create a text document in an allowed knowledge base. Disable Workflow retries for this tool.
+    zh_Hans: 在允许的知识库中创建文本文档。请关闭此工具节点的工作流重试。
+  llm: Write one text document and return created, rejected, or unknown. Check unknown results before any further write.
+parameters:
+  - name: dataset_id
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Knowledge base UUID
+      zh_Hans: 知识库 UUID
+    human_description:
+      en_US: UUID of a knowledge base in the provider's allowed list.
+      zh_Hans: 提供商允许清单内的知识库 UUID。
+    llm_description: UUID of the allowed target knowledge base.
+  - name: name
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Document title
+      zh_Hans: 文档标题
+    human_description:
+      en_US: The logical title. The stored document name includes a random operation ID.
+      zh_Hans: 文档的逻辑标题，实际文档名会包含随机操作 ID。
+    llm_description: A non-empty document title.
+  - name: text
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Document text
+      zh_Hans: 文档正文
+    human_description:
+      en_US: Non-empty UTF-8 text of at most 1 MiB.
+      zh_Hans: 非空且不超过 1 MiB 的 UTF-8 正文。
+    llm_description: The text to store.
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    indexing_status:
+      type: string
+    batch:
+      type: string
+    document_id:
+      type: string
+    result:
+      type: object
+extra:
+  python:
+    source: tools/write_text.py

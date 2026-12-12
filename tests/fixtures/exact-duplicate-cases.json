@@ -1,0 +1,13 @@
+{
+  "original": "  Café 门禁规则 42\r\n  Do not use port 9000!\r\n    allow=false\n  ",
+  "cases": [
+    {"name": "same source", "mode": "raw", "candidate": "  Café 门禁规则 42\r\n  Do not use port 9000!\r\n    allow=false\n  ", "match": true},
+    {"name": "combined character", "mode": "normalized", "candidate": "  Café 门禁规则 42\r\n  Do not use port 9000!\r\n    allow=false\n  ", "match": true},
+    {"name": "line endings", "mode": "normalized", "candidate": "  Café 门禁规则 42\n  Do not use port 9000!\n    allow=false\n  ", "match": true},
+    {"name": "line endings raw", "mode": "raw", "candidate": "  Café 门禁规则 42\n  Do not use port 9000!\n    allow=false\n  ", "match": false},
+    {"name": "leading whitespace", "mode": "normalized", "candidate": "Café 门禁规则 42\r\n  Do not use port 9000!\r\n    allow=false\n  ", "match": false},
+    {"name": "numeric difference", "mode": "normalized", "candidate": "  Café 门禁规则 43\r\n  Do not use port 9000!\r\n    allow=false\n  ", "match": false},
+    {"name": "negation", "mode": "normalized", "candidate": "  Café 门禁规则 42\r\n  Do use port 9000!\r\n    allow=false\n  ", "match": false},
+    {"name": "punctuation", "mode": "normalized", "candidate": "  Café 门禁规则 42\r\n  Do not use port 9000?\r\n    allow=false\n  ", "match": false}
+  ]
+}

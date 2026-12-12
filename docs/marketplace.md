@@ -1,0 +1,7 @@
+# Distribution notes
+
+Use the [submission requirements](https://github.com/langgenius/dify-plugins/blob/main/docs/plugin-submission-requirements.md) and [PR template](https://github.com/langgenius/dify-plugins/blob/main/.github/pull_request_template.md). Provide the [Community Edition evidence](validation.md), [operating limits](compatibility.md), [privacy policy](../PRIVACY.md), [security policy](../SECURITY.md) and [dependency inventory](dependencies.md).
+
+Declare **High Risk** for review. The plugin writes user content using a Knowledge API credential. Provider administrators select the destination host, including self-hosted APIs. The UUID allowlist restricts datasets only. Restrict who configures the provider, enforce network egress policy and reserve cleartext HTTP for isolated testing. Operations use fixed paths, no redirects and bounded timeouts. The plugin does not expose a general proxy. Dify may store input, receipts and indexed documents and may use downstream services.
+
+Check the chosen name, overlap with existing plugins and version availability again before submission. Inspect the package file list and run local validation against the exact release. Keep personal signing material outside the repository. A lab signature provides no Marketplace endorsement. Verify the public source link, support contact, private reporting channel and hosted CI before submission. Disclose that Cloud has not been validated.

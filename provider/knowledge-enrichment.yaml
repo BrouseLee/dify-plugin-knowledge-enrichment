@@ -1,0 +1,74 @@
+identity:
+  author: brouselee
+  name: knowledge-enrichment
+  label:
+    en_US: Knowledge Enrichment
+    zh_Hans: 知识补充
+  description:
+    en_US: Write Workflow text, check exact duplicates, and track indexing in an allowed Dify knowledge base.
+    zh_Hans: 在允许的 Dify 知识库中写入工作流正文、精确查重并查询索引状态。
+  icon: icon.svg
+credentials_for_provider:
+  api_base_url:
+    type: text-input
+    required: true
+    label:
+      en_US: Dify API base URL
+      zh_Hans: Dify API 基础地址
+    help:
+      en_US: Use the Service API address, such as https://knowledge.example.org/v1.
+      zh_Hans: 请填写 Service API 地址，例如 https://knowledge.example.org/v1。
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Knowledge API key
+      zh_Hans: 知识库 API Key
+    help:
+      en_US: Use a Knowledge API key authorized for every allowed knowledge base.
+      zh_Hans: 请使用有权访问所有允许知识库的知识库 API Key。
+  allowed_dataset_ids:
+    type: text-input
+    required: true
+    label:
+      en_US: Allowed knowledge base UUIDs
+      zh_Hans: 允许的知识库 UUID
+    help:
+      en_US: Separate one or more knowledge base UUIDs with commas or whitespace.
+      zh_Hans: 请填写一个或多个知识库 UUID，以逗号或空白分隔。
+  request_timeout:
+    type: text-input
+    default: "8"
+    required: false
+    label:
+      en_US: Request timeout in seconds
+      zh_Hans: 请求超时秒数
+    help:
+      en_US: Enter an integer from 1 to 10. The default is 8.
+      zh_Hans: 请填写 1 至 10 的整数，默认 8 秒。
+  allow_insecure_http:
+    type: select
+    default: "no"
+    required: false
+    label:
+      en_US: Allow plain HTTP
+      zh_Hans: 允许明文 HTTP
+    help:
+      en_US: Enable only for a trusted self-hosted network.
+      zh_Hans: 仅在受信的自部署网络中启用。
+    options:
+      - value: "no"
+        label:
+          en_US: Require HTTPS
+          zh_Hans: 要求 HTTPS
+      - value: "yes"
+        label:
+          en_US: Allow HTTP
+          zh_Hans: 允许 HTTP
+tools:
+  - tools/write_text.yaml
+  - tools/get_indexing_status.yaml
+  - tools/check_duplicate.yaml
+extra:
+  python:
+    source: provider/knowledge-enrichment.py

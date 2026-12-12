@@ -1,0 +1,42 @@
+name: Verify plugin
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install and check pinned runtime
+        run: |
+          python -m pip download --only-binary=:all: --require-hashes -r ci/runtime.lock -d "$RUNNER_TEMP/wheels"
+          python scripts/audit.py "$RUNNER_TEMP/wheels" > "$RUNNER_TEMP/advisories.json"
+          python -m pip install --no-index --find-links "$RUNNER_TEMP/wheels" --require-hashes -r ci/runtime.lock
+          python -m pip install --no-index --find-links "$RUNNER_TEMP/wheels" -r requirements.txt
+          python -m pip install ruff==0.17.7
+      - name: Verify Linux CLI
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.17/dify-plugin-linux-amd64 -o dify
+          echo 'bde32d4cc8fccd44b516012596b074f1d93dafdf883458db83b7ffd1fbe6697d  dify' | sha256sum --check -
+          chmod +x dify
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: bash scripts/check.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-candidate
+          path: |
+            dist/knowledge-enrichment.difypkg
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7

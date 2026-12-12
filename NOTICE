@@ -1,0 +1,8 @@
+Knowledge Enrichment for Dify
+Copyright 2026 brouselee
+
+This notice covers original project contributions.
+This product includes adapted scaffold material from the Dify Plugin CLI
+(langgenius/dify-plugin-daemon 0.6.17), distributed under Apache-2.0.
+Third-party rights remain with their respective holders.
+See THIRD_PARTY_NOTICES.md and licenses/dify-plugin-daemon-Apache-2.0.txt.

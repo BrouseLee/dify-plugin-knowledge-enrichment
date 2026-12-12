@@ -1,0 +1,9 @@
+# Core
+
+- `config.py` normalizes provider configuration and validates dataset UUIDs and batch IDs.
+- `client.py` implements fixed-origin Classic Knowledge API requests and transport error classification.
+- `service.py` builds write receipts, checks ambiguous results with read-only requests, and parses batch indexing responses.
+- `errors.py` supplies stable error codes and safe bilingual messages.
+- `duplicate.py` observes two listings and reports exact matches with explicit coverage.
+- `archive.py` verifies a bounded in-memory original from a single-document export.
+- `fingerprint.py` implements raw and nfc-lf-v1 SHA-256.

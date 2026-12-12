@@ -1,0 +1,468 @@
+app:
+  description: Compare the original text before creating a document in a small internal
+    Classic knowledge base.
+  icon: 📘
+  icon_background: '#EFF1FF'
+  icon_type: emoji
+  mode: workflow
+  name: Exact duplicate preflight
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+site:
+  chat_color_theme: null
+  chat_color_theme_inverted: false
+  copyright: null
+  custom_disclaimer: ''
+  default_language: en-US
+  description: null
+  icon: 📘
+  icon_background: '#EFF1FF'
+  icon_type: emoji
+  input_placeholder: null
+  privacy_policy: null
+  show_workflow_steps: true
+  title: Exact duplicate preflight
+  use_icon_as_answer_icon: false
+version: 0.3.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload: {}
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - source: '1700000000001'
+      target: '1720000000001'
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      id: 1700000000001-source-1720000000001-target
+      data:
+        sourceType: start
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1720000000001'
+      target: '1720000000002'
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      id: 1720000000001-source-1720000000002-target
+      data:
+        sourceType: tool
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1720000000002'
+      target: '1700000000002'
+      sourceHandle: 'true'
+      targetHandle: target
+      type: custom
+      id: 1720000000002-true-1700000000002-target
+      data:
+        sourceType: if-else
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1720000000002'
+      target: '1720000000008'
+      sourceHandle: duplicate
+      targetHandle: target
+      type: custom
+      id: 1720000000002-duplicate-1720000000008-target
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1720000000002'
+      target: '1720000000009'
+      sourceHandle: 'false'
+      targetHandle: target
+      type: custom
+      id: 1720000000002-false-1720000000009-target
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1700000000002'
+      target: '1720000000004'
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      id: 1700000000002-source-1720000000004-target
+      data:
+        sourceType: tool
+        targetType: if-else
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1720000000004'
+      target: '1700000000003'
+      sourceHandle: 'true'
+      targetHandle: target
+      type: custom
+      id: 1720000000004-true-1700000000003-target
+      data:
+        sourceType: if-else
+        targetType: tool
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1720000000004'
+      target: '1720000000007'
+      sourceHandle: 'false'
+      targetHandle: target
+      type: custom
+      id: 1720000000004-false-1720000000007-target
+      data:
+        sourceType: if-else
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    - source: '1700000000003'
+      target: '1720000000006'
+      sourceHandle: source
+      targetHandle: target
+      type: custom
+      id: 1700000000003-source-1720000000006-target
+      data:
+        sourceType: tool
+        targetType: end
+        isInIteration: false
+        isInLoop: false
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: Dataset UUID
+          max_length: 3000
+          options: []
+          required: true
+          type: text-input
+          variable: dataset_id
+        - label: Document name
+          max_length: 3000
+          options: []
+          required: true
+          type: text-input
+          variable: name
+        - label: Candidate text
+          max_length: 3000
+          options: []
+          required: true
+          type: paragraph
+          variable: text
+      height: 85
+      id: '1700000000001'
+      position: &id001
+        x: 80
+        y: 220
+      positionAbsolute: *id001
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: ''
+        provider_id: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_name: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_type: builtin
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 1000
+        selected: false
+        title: Check Duplicate
+        tool_configurations: {}
+        tool_label: Check Duplicate
+        tool_name: check_duplicate
+        tool_node_version: '2'
+        tool_parameters:
+          dataset_id:
+            type: mixed
+            value: '{{#1700000000001.dataset_id#}}'
+          text:
+            type: mixed
+            value: '{{#1700000000001.text#}}'
+        type: tool
+      height: 85
+      position: &id002
+        x: 400
+        y: 220
+      positionAbsolute: *id002
+      type: custom
+      width: 242
+      zIndex: 0
+      id: '1720000000001'
+    - id: '1720000000002'
+      position: &id003
+        x: 720
+        y: 220
+      positionAbsolute: *id003
+      type: custom
+      width: 242
+      height: 85
+      zIndex: 0
+      data:
+        title: Preflight result
+        desc: ''
+        selected: false
+        type: if-else
+        cases:
+        - case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: condition-clear
+            variable_selector:
+            - '1720000000001'
+            - status
+            comparison_operator: is
+            value: not_found
+            varType: string
+        - case_id: duplicate
+          logical_operator: and
+          conditions:
+          - id: condition-found
+            variable_selector:
+            - '1720000000001'
+            - status
+            comparison_operator: is
+            value: duplicate
+            varType: string
+    - data:
+        desc: ''
+        provider_id: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_name: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_type: builtin
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 1000
+        selected: false
+        title: Write Text
+        tool_configurations: {}
+        tool_label: Write Text
+        tool_name: write_text
+        tool_node_version: '2'
+        tool_parameters:
+          dataset_id:
+            type: mixed
+            value: '{{#1700000000001.dataset_id#}}'
+          name:
+            type: mixed
+            value: '{{#1700000000001.name#}}'
+          text:
+            type: mixed
+            value: '{{#1700000000001.text#}}'
+        type: tool
+      height: 85
+      id: '1700000000002'
+      position: &id004
+        x: 1040
+        y: 100
+      positionAbsolute: *id004
+      type: custom
+      width: 242
+      zIndex: 0
+    - id: '1720000000004'
+      position: &id005
+        x: 1360
+        y: 100
+      positionAbsolute: *id005
+      type: custom
+      width: 242
+      height: 85
+      zIndex: 0
+      data:
+        title: Index batch available?
+        desc: ''
+        selected: false
+        type: if-else
+        cases:
+        - case_id: 'true'
+          logical_operator: and
+          conditions:
+          - id: condition-created
+            variable_selector:
+            - '1700000000002'
+            - status
+            comparison_operator: is
+            value: created
+            varType: string
+          - id: condition-batch
+            variable_selector:
+            - '1700000000002'
+            - batch
+            comparison_operator: not empty
+            value: ''
+            varType: string
+    - data:
+        desc: ''
+        provider_id: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_name: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_type: builtin
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 1000
+        selected: false
+        title: Get Indexing Status
+        tool_configurations: {}
+        tool_label: Get Indexing Status
+        tool_name: get_indexing_status
+        tool_node_version: '2'
+        tool_parameters:
+          batch:
+            type: mixed
+            value: '{{#1700000000002.batch#}}'
+          dataset_id:
+            type: mixed
+            value: '{{#1700000000001.dataset_id#}}'
+          document_id:
+            type: mixed
+            value: '{{#1700000000002.document_id#}}'
+        type: tool
+      height: 85
+      id: '1700000000003'
+      position: &id006
+        x: 1680
+        y: 40
+      positionAbsolute: *id006
+      type: custom
+      width: 242
+      zIndex: 0
+    - id: '1720000000006'
+      position: &id007
+        x: 2000
+        y: 40
+      positionAbsolute: *id007
+      type: custom
+      width: 242
+      height: 85
+      zIndex: 0
+      data:
+        title: Write and index status
+        desc: ''
+        selected: false
+        type: end
+        outputs:
+        - variable: check_status
+          value_selector: &id009
+          - '1720000000001'
+          - status
+          value_type: string
+        - variable: check_result
+          value_selector: &id010
+          - '1720000000001'
+          - result
+          value_type: object
+        - variable: write_status
+          value_selector: &id011
+          - '1700000000002'
+          - status
+          value_type: string
+        - variable: write_result
+          value_selector: &id012
+          - '1700000000002'
+          - result
+          value_type: object
+        - variable: index_result
+          value_selector:
+          - '1700000000003'
+          - result
+          value_type: object
+    - id: '1720000000007'
+      position: &id008
+        x: 1680
+        y: 220
+      positionAbsolute: *id008
+      type: custom
+      width: 242
+      height: 85
+      zIndex: 0
+      data:
+        title: Review write receipt
+        desc: ''
+        selected: false
+        type: end
+        outputs:
+        - variable: review_check_status
+          value_selector: *id009
+          value_type: string
+        - variable: review_check_result
+          value_selector: *id010
+          value_type: object
+        - variable: review_write_status
+          value_selector: *id011
+          value_type: string
+        - variable: review_write_result
+          value_selector: *id012
+          value_type: object
+    - id: '1720000000008'
+      position: &id013
+        x: 1040
+        y: 340
+      positionAbsolute: *id013
+      type: custom
+      width: 242
+      height: 85
+      zIndex: 0
+      data:
+        title: Skip existing text
+        desc: ''
+        selected: false
+        type: end
+        outputs:
+        - variable: skip_check_status
+          value_selector: *id009
+          value_type: string
+        - variable: skip_check_result
+          value_selector: *id010
+          value_type: object
+    - id: '1720000000009'
+      position: &id014
+        x: 1040
+        y: 545
+      positionAbsolute: *id014
+      type: custom
+      width: 242
+      height: 85
+      zIndex: 0
+      data:
+        title: Review preflight
+        desc: ''
+        selected: false
+        type: end
+        outputs:
+        - variable: hold_check_status
+          value_selector: *id009
+          value_type: string
+        - variable: hold_check_result
+          value_selector: *id010
+          value_type: object
+    viewport:
+      x: -3.0003583801218383
+      y: 216.50698841237607
+      zoom: 0.7693226615697049
+  rag_pipeline_variables: []
