@@ -66,11 +66,11 @@ class SDKTests(unittest.TestCase):
 
     def test_bilingual_registration_and_credential_schema(self):
         self.assertEqual(version("dify-plugin"), "0.9.1")
-        self.assertEqual(self.registration.configuration.version, "0.2.0")
+        self.assertEqual(self.registration.configuration.version, "0.3.0")
         self.assertEqual(self.provider_config.identity.name, PROVIDER)
         self.assertEqual(
             {item.identity.name for item in self.provider_config.tools},
-            {"write_text", "get_indexing_status", "check_duplicate"},
+            {"write_text", "get_indexing_status", "check_duplicate", "enrich_knowledge"},
         )
         self.assertIsNone(self.registration.get_tool_cls(PROVIDER, PROVIDER))
         for text in (self.provider_config.identity.label, self.provider_config.identity.description):
@@ -79,7 +79,7 @@ class SDKTests(unittest.TestCase):
         provider_fields = {field.name: field for field in self.provider_config.credentials_schema}
         self.assertEqual(provider_fields["api_key"].type.value, "secret-input")
         self.assertTrue(
-            all(provider_fields[name].required for name in ("api_key", "api_base_url", "allowed_dataset_ids"))
+            all(not provider_fields[name].required for name in ("api_key", "api_base_url", "allowed_dataset_ids"))
         )
         for field in provider_fields.values():
             self.assertTrue(field.label.en_us and field.label.zh_hans and field.help.en_us and field.help.zh_hans)
@@ -200,3 +200,43 @@ class SDKTests(unittest.TestCase):
                 ("GET", DOCUMENTS),
             ],
         )
+
+    def test_unified_policy_options_and_retired_dsl(self):
+        declaration = next(t for t in self.provider_config.tools if t.identity.name == "enrich_knowledge")
+        policy = next(p for p in declaration.parameters if p.name == "policy")
+        self.assertEqual(policy.default, "strict")
+        self.assertEqual([o.value for o in policy.options], ["strict", "best_effort", "preview_only"])
+        with LocalAPI(lambda q: Reply(status=500)) as api:
+            out = self.invoke("enrich_knowledge", credentials(api.url), dict(content="test", policy="candidate_based"))
+            self.assertEqual(out["status"], "rejected")
+            self.assertFalse(api.requests)
+
+    def test_export_only_provider_and_sdk_blobs(self):
+        from dify_plugin.errors.tool import ToolProviderCredentialValidationError
+
+        from tests.test_counterexamples import VALIDATOR
+
+        provider = self.registration.get_tool_provider_cls(PROVIDER)()
+        cfg = {"profile": "export_only"}
+        with patch("core.client.KnowledgeClient.__init__", side_effect=AssertionError):
+            provider.validate_credentials(cfg)
+            with self.assertRaises(ToolProviderCredentialValidationError):
+                provider.validate_credentials(cfg | {"api_key": SECRET})
+            for fmt, mime in [("txt", "text/plain"), ("md", "text/markdown"), ("json", "application/json")]:
+                tool = self.registration.get_tool_cls(PROVIDER, "enrich_knowledge").from_credentials(cfg)
+                msgs = list(
+                    tool.invoke(
+                        dict(output="export_data" if fmt == "json" else "export_document", format=fmt, content="demo")
+                    )
+                )
+                blob = msgs[-1]
+                self.assertEqual(blob.type.value, "blob")
+                self.assertEqual(blob.meta["filename"], "supplement." + fmt)
+                self.assertEqual(blob.meta["mime_type"], mime)
+                out = {m.message.variable_name: m.message.variable_value for m in msgs[:-1]}
+                VALIDATOR.validate(out["result"])
+                self.assertFalse(out["result"]["usage"]["requests"])
+                if fmt == "json":
+                    self.assertEqual(json.loads(blob.message.blob), out["data"])
+                else:
+                    self.assertEqual(blob.message.blob, b"demo")

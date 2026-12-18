@@ -1,6 +1,12 @@
 """Public error messages for the provider and Workflow tools."""
 
 _MESSAGES = {
+    "unsupported_retrieval": "Large datasets require high-quality indexing. / 大库需要高质量索引。",
+    "invalid_policy": "Select strict, best_effort or preview_only. / 请重新选择查重策略。",
+    "budget": "Resource limit reached. / 资源预算不足。",
+    "drift": "Document evidence changed. / 原件信息发生变化。",
+    "file_invalid": "Check the signed TXT file and trusted origin. / 请核对 TXT 文件、签名和可信地址。",
+    "profile_invalid": "Invalid profile. / 请核对凭证档案。",
     "invalid_url": "Enter a valid Dify API URL. / 请输入有效的 Dify API 地址。",
     "http_disabled": "Use HTTPS or explicitly allow HTTP in the provider. / 请使用 HTTPS，或在提供商中明确允许 HTTP。",
     "invalid_key": "Enter a valid Knowledge API key. / 请输入有效的知识库 API Key。",

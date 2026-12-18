@@ -1,4 +1,4 @@
-version: 0.2.0
+version: 0.3.0
 type: plugin
 author: brouselee
 name: knowledge-enrichment
@@ -8,9 +8,9 @@ label:
   zh_Hans: 知识补充
   pt_BR: knowledge-enrichment
 description:
-  en_US: Write Workflow text, check exact duplicates, and track indexing in Dify
+  en_US: Check originals, add knowledge or export files in a Dify Workflow
   ja_JP: Knowledge Enrichment for Dify
-  zh_Hans: 在 Dify 写入工作流正文、精确查重并查询索引状态
+  zh_Hans: 在 Dify 工作流中核对原件、新增知识或导出文件
   pt_BR: Knowledge Enrichment for Dify
 icon: icon.svg
 icon_dark: icon-dark.svg

@@ -122,7 +122,15 @@ def classic_index_settings(dataset: dict[str, Any]) -> tuple[str, str]:
     return technique, form
 
 
-def write_text(client: KnowledgeClient, dataset_id: object, name: object, text: object) -> WriteReceipt:
+def write_text(
+    client: KnowledgeClient,
+    dataset_id: object,
+    name: object,
+    text: object,
+    *,
+    naming=stored_document_name,
+    validate=classic_index_settings,
+) -> WriteReceipt:
     receipt = WriteReceipt()
     secret = client.config.api_key
     try:
@@ -130,7 +138,7 @@ def write_text(client: KnowledgeClient, dataset_id: object, name: object, text: 
         operation_id = receipt.operation_id = str(uuid4())
         if not isinstance(name, str) or secret in name:
             raise KnowledgeError("invalid_name")
-        stored_name = stored_document_name(name, operation_id)
+        stored_name = naming(name, operation_id)
         if secret in stored_name:
             raise KnowledgeError("invalid_name")
         body = _validated_text(text)
@@ -138,7 +146,7 @@ def write_text(client: KnowledgeClient, dataset_id: object, name: object, text: 
             raise KnowledgeError("invalid_text")
         receipt.stored_name = stored_name
         receipt.name = name
-        technique, form = classic_index_settings(client.get_dataset(target))
+        technique, form = validate(client.get_dataset(target))
     except KnowledgeError as error:
         receipt.error_code, receipt.message = error.code, str(error)
         return receipt

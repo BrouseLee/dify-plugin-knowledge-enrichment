@@ -16,6 +16,7 @@ main.py manifest.yaml requirements.txt
 provider/knowledge-enrichment.py provider/knowledge-enrichment.yaml
 tools/check_duplicate.py tools/check_duplicate.yaml tools/get_indexing_status.py tools/get_indexing_status.yaml
 tools/write_text.py tools/write_text.yaml
+core/mixed.py core/adaptive.py core/enrichment.py core/adapters.py tools/enrich_knowledge.py tools/enrich_knowledge.yaml
 """.split()
 )
 
@@ -37,7 +38,7 @@ def verify(path, signed=False):
                 raise ValueError("Sensitive pattern " + entry.filename)
         m = yaml.safe_load(z.read("manifest.yaml"))
         if (
-            m["version"] != "0.2.0"
+            m["version"] != "0.3.0"
             or m["author"] != "brouselee"
             or m["meta"]["arch"] != ["amd64"]
             or m["meta"]["minimum_dify_version"] != "1.15.0"

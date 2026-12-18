@@ -1,0 +1,206 @@
+identity:
+  author: brouselee
+  name: enrich_knowledge
+  label:
+    en_US: Enrich Knowledge
+    zh_Hans: 知识自动补充
+description:
+  human:
+    en_US: Ordinary mode. Disable retries.
+    zh_Hans: 普通模式，请关闭自动重试。
+  llm: Check and add or export knowledge. Never retry unknown writes.
+parameters:
+- name: content
+  label:
+    en_US: Content (text or Markdown)
+    zh_Hans: 正文（文本或 Markdown）
+  human_description:
+    en_US: Content (text or Markdown)
+    zh_Hans: 正文（文本或 Markdown）
+  type: string
+  form: llm
+  required: false
+  llm_description: Content (text or Markdown)
+- name: attachment
+  label:
+    en_US: Or one native TXT file
+    zh_Hans: 或单个原生 TXT 文件
+  human_description:
+    en_US: Or one native TXT file
+    zh_Hans: 或单个原生 TXT 文件
+  type: file
+  form: llm
+  required: false
+  llm_description: Or one native TXT file
+- name: output
+  label:
+    en_US: Output
+    zh_Hans: 输出方式
+  human_description:
+    en_US: Output
+    zh_Hans: 输出方式
+  type: select
+  form: form
+  required: false
+  default: internal
+  options:
+  - value: internal
+    label:
+      en_US: Internal knowledge
+      zh_Hans: 内部知识库
+  - value: export_document
+    label:
+      en_US: Export document
+      zh_Hans: 导出文档
+  - value: export_data
+    label:
+      en_US: Export JSON
+      zh_Hans: 导出 JSON
+- name: dataset_id
+  label:
+    en_US: Dataset UUID (optional for one allowed target)
+    zh_Hans: 知识库 UUID（单库可省略）
+  human_description:
+    en_US: Dataset UUID (optional for one allowed target)
+    zh_Hans: 知识库 UUID（单库可省略）
+  type: string
+  form: llm
+  required: false
+  llm_description: Dataset UUID (optional for one allowed target)
+- name: title
+  label:
+    en_US: Optional title
+    zh_Hans: 可选标题
+  human_description:
+    en_US: Optional title
+    zh_Hans: 可选标题
+  type: string
+  form: llm
+  required: false
+  llm_description: Optional title
+- name: policy
+  label:
+    en_US: Duplicate policy
+    zh_Hans: 查重策略
+  human_description:
+    en_US: Strict requires complete observation. Best effort may create duplicates. Disable retries.
+    zh_Hans: 默认严格。尽力查重允许有限漏查，请关闭自动重试。
+  type: select
+  form: form
+  required: false
+  default: strict
+  options:
+  - value: strict
+    label:
+      en_US: Strict • complete observation
+      zh_Hans: 严格 · 完整核验
+  - value: best_effort
+    label:
+      en_US: Best effort · auto-create on verified candidate miss (duplicates possible)
+      zh_Hans: 尽力查重 · 候选精验未命中自动新增（可能重复）
+  - value: preview_only
+    label:
+      en_US: Preview only
+      zh_Hans: 仅预览
+- name: wait_seconds
+  label:
+    en_US: Index wait in seconds (0–10)
+    zh_Hans: 等待索引秒数（0–10）
+  human_description:
+    en_US: Index wait in seconds (0–10)
+    zh_Hans: 等待索引秒数（0–10）
+  type: string
+  form: llm
+  required: false
+  llm_description: Index wait in seconds (0–10)
+- name: source_id
+  label:
+    en_US: Stable source ID (requires source secret)
+    zh_Hans: 来源标识（需配置来源密钥）
+  human_description:
+    en_US: Stable source ID (requires source secret)
+    zh_Hans: 来源标识（需配置来源密钥）
+  type: string
+  form: llm
+  required: false
+  llm_description: Stable source ID (requires source secret)
+- name: pending_operation_id
+  label:
+    en_US: Prior uncertain operation UUID • blocks writing
+    zh_Hans: 待核对操作 UUID（禁止新增）
+  human_description:
+    en_US: Prior uncertain operation UUID • blocks writing
+    zh_Hans: 待核对操作 UUID（禁止新增）
+  type: string
+  form: llm
+  required: false
+  llm_description: Prior uncertain operation UUID • blocks writing
+- name: evidence
+  label:
+    en_US: Knowledge Retrieval result
+    zh_Hans: 知识检索 result
+  human_description:
+    en_US: Knowledge Retrieval result
+    zh_Hans: 知识检索 result
+  type: any
+  form: llm
+  required: false
+  llm_description: Knowledge Retrieval result
+- name: format
+  label:
+    en_US: Document format
+    zh_Hans: 文档格式
+  human_description:
+    en_US: Document format
+    zh_Hans: 文档格式
+  type: select
+  form: form
+  required: false
+  default: txt
+  options:
+  - value: txt
+    label:
+      en_US: Text
+      zh_Hans: 纯文本
+  - value: md
+    label:
+      en_US: Markdown
+      zh_Hans: Markdown
+- name: export_policy
+  label:
+    en_US: Export policy
+    zh_Hans: 导出策略
+  human_description:
+    en_US: Export policy
+    zh_Hans: 导出策略
+  type: select
+  form: form
+  required: false
+  default: always_export
+  options:
+  - value: always_export
+    label:
+      en_US: Export supplied content
+      zh_Hans: 导出输入内容
+  - value: gap_only
+    label:
+      en_US: Trusted gap only (currently review only)
+      zh_Hans: 仅可信缺口（当前仅待审）
+  - value: review_draft
+    label:
+      en_US: Review draft
+      zh_Hans: 待审草稿
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    message:
+      type: string
+    result:
+      type: object
+    data:
+      type: object
+extra:
+  python:
+    source: tools/enrich_knowledge.py

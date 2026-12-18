@@ -1,6 +1,18 @@
 # Workflow examples · 示例工作流
 
-Install `brouselee/knowledge-enrichment:0.2.0` first. Each tool uses `brouselee/knowledge-enrichment/knowledge-enrichment`. Dependencies are intentionally empty for local packages. Bind the installed credential and any retrieval settings after import. Changing authors requires a fresh binding.
+Install `brouselee/knowledge-enrichment:0.3.0` first. Each tool uses `brouselee/knowledge-enrichment/knowledge-enrichment`. Dependencies are intentionally empty for local packages. Bind the installed credential and any retrieval settings after import. Changing authors requires a fresh binding.
+
+## Single-node examples · 单节点示例
+
+| Workflow | Setup and expected result |
+| --- | --- |
+| [Minimal](unified/minimal.yml) | Bind one allowed dataset. Start supplies content. Default strict creates only after complete bounded verification. |
+| [Unattended](unified/best-effort.yml) | Explicit best_effort. Use a high-quality dataset and accept missed duplicates. Keep node and caller retries off. Save status and result. |
+| [External evidence](unified/external-file.yml) | Select a retrieval dataset and export_only. The file contains the supplied text. The extractor reads files. Empty evidence cannot establish a gap. |
+
+单库绑定已保存的凭证，输入 content 即可。多库另传 dataset_id。无人值守示例允许有限漏查，先用 preview_only 检查。遇未决写入保留 operation_id，禁止自动重试。外部示例按 always_export 导出输入正文，使用前重新绑定检索节点。文件生成不会更新外部知识库。签名链接持有者可能跨工作区访问，请勿转发。详见[工具契约](../docs/contract.md)。
+
+## Legacy workflows · 兼容流程
 
 Use a disposable, initialized internal Classic library. Import one YAML at a time. Review DSL conversion warnings. Select the saved Knowledge Enrichment credential in every tool node. Check Start variables, end outputs and retry settings. The basic and retrieval examples use the native template node and need Dify Sandbox. The examples have no embedded credential or knowledge base ID.
 
@@ -12,7 +24,7 @@ Use a disposable, initialized internal Classic library. Import one YAML at a tim
 
 The retrieval demonstration uses top 3 and a 0.99 threshold with the weighted-score option, vector weight 1 and keyword weight 0. No separate reranker is used. Re-select the dataset and embedding settings after import. The high threshold is only for a synthetic repeat test. A missed retrieval can create another document. Prefer exact preflight for identical originals. Neither sequence serializes concurrent runs.
 
-## 复现步骤
+## 兼容流程复现步骤
 
 1. 先准备测试库和 Provider。导入可能提示 DSL 版本或依赖警告。检查所有节点，逐个选择已保存的凭证，禁止写入重试。开始节点输入库 UUID、标题和正文。基础和检索示例需要 Dify Sandbox 渲染回执。
 2. 基础示例用同一标题写两次不同正文，核对不同的 stored_name 和 document_id。仅 created 且批次非空进入查询。查询只执行一次，ok 仍要看 indexing_status。

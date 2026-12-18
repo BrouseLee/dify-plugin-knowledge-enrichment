@@ -7,3 +7,8 @@
 - `duplicate.py` observes two listings and reports exact matches with explicit coverage.
 - `archive.py` verifies a bounded in-memory original from a single-document export.
 - `fingerprint.py` implements raw and nfc-lf-v1 SHA-256.
+
+- `enrichment.py` coordinates authorization, policy, creation and indexing receipts.
+- `adapters.py` validates input and handles HMAC locators, external evidence and exports.
+- `adaptive.py` enforces request and byte budgets, selects the listing or candidate path and verifies originals.
+- `mixed.py` selects three bounded queries and ranks native hits in per-call state.

@@ -1,0 +1,175 @@
+app:
+  description: Ordinary knowledge enrichment. Turn off node retries.
+  icon: 📘
+  icon_background: '#EFF1FF'
+  icon_type: emoji
+  mode: workflow
+  name: Enrich • minimal
+  use_icon_as_answer_icon: false
+dependencies: []
+kind: app
+site:
+  chat_color_theme: null
+  chat_color_theme_inverted: false
+  copyright: null
+  custom_disclaimer: ''
+  default_language: en-US
+  description: null
+  icon: 📘
+  icon_background: '#EFF1FF'
+  icon_type: emoji
+  input_placeholder: null
+  privacy_policy: null
+  show_workflow_steps: true
+  title: Enrich • minimal
+  use_icon_as_answer_icon: false
+version: 0.3.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload: {}
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: tool
+      id: 1700000000001-source-1700000000002-target
+      source: '1700000000001'
+      sourceHandle: source
+      target: '1700000000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: end
+      id: 1700000000002-source-1700000000004-target
+      source: '1700000000002'
+      sourceHandle: source
+      target: '1700000000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: Start
+        type: start
+        variables:
+        - label: content
+          variable: content
+          type: paragraph
+          max_length: 100000
+          required: true
+          options: []
+      height: 161
+      id: '1700000000001'
+      position:
+        x: 80
+        y: 220
+      positionAbsolute:
+        x: 80
+        y: 220
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: ''
+        provider_id: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_name: brouselee/knowledge-enrichment/knowledge-enrichment
+        provider_type: builtin
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 1000
+        selected: false
+        title: Enrich Knowledge
+        tool_configurations:
+          output:
+            type: constant
+            value: internal
+          policy:
+            type: constant
+            value: strict
+          format:
+            type: constant
+            value: txt
+          export_policy:
+            type: constant
+            value: always_export
+        tool_label: Enrich Knowledge
+        tool_name: enrich_knowledge
+        tool_node_version: '2'
+        tool_parameters:
+          content:
+            type: mixed
+            value: '{{#1700000000001.content#}}'
+        type: tool
+      height: 52
+      id: '1700000000002'
+      position:
+        x: 400
+        y: 220
+      positionAbsolute:
+        x: 400
+        y: 220
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        desc: ''
+        outputs:
+        - variable: status
+          value_selector:
+          - '1700000000002'
+          - status
+        - variable: message
+          value_selector:
+          - '1700000000002'
+          - message
+        - variable: result
+          value_selector:
+          - '1700000000002'
+          - result
+        - variable: files
+          value_selector:
+          - '1700000000002'
+          - files
+        - variable: data
+          value_selector:
+          - '1700000000002'
+          - data
+        selected: false
+        title: Result
+        type: end
+      height: 245
+      id: '1700000000004'
+      position:
+        x: 720
+        y: 220
+      positionAbsolute:
+        x: 720
+        y: 220
+      type: custom
+      width: 242
+      zIndex: 0
+    viewport:
+      x: 0
+      y: 0
+      zoom: 0.85
+  rag_pipeline_variables: []

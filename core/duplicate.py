@@ -213,7 +213,15 @@ def _compare(
             original = read_original(archive, candidate.size)
             verified = getattr(fingerprint_text(original), match_mode)
         except KnowledgeError as error:
-            if error.code in {"unauthorized", "forbidden", "rate_limited", "scan_timeout"}:
+            if error.code in {
+                "unauthorized",
+                "forbidden",
+                "rate_limited",
+                "scan_timeout",
+                "budget",
+                "drift",
+                "request_timeout",
+            }:
                 raise
             _record_limit(result, error.code)
             continue

@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.0 candidate · 2026-12-12
+## 0.3.0
+
+- Added single-node normal-mode enrichment with strict, explicit best_effort and preview_only. Mixed retrieval verifies at most six large-library originals and can miss duplicates. Disable retries.
+- Added signed TXT input, export-only credentials, TXT, Markdown and JSON outputs. Anyone holding a live file URL may be able to download it.
+- Kept all three 0.2.0 tools. write_text remains a direct write. Experimental candidate_based is rejected. See the [1.1 contract](docs/contract.md) before migrating.
+- Used the latest index state during recovery and verification. Enforced the small-library byte limit before each request. A local polling window expiring with unfinished indexing returns indexing_pending.
+- Normalized document UUIDs and configured file origins. Failed prior lookups return insufficient_evidence and preserve the operation UUID.
+
+## 0.2.0 · 2026-12-12
 
 - Plugin identity changed to `brouselee/knowledge-enrichment`. Install separately and rebind credentials and all Workflow tools when the author changes. Review the [replacement procedure](docs/compatibility.md).
 - Licensed original contributions under Apache-2.0 and retained third-party notices.

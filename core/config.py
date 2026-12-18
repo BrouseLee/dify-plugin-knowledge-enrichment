@@ -63,6 +63,8 @@ class ProviderConfig:
 
     @classmethod
     def from_credentials(cls, credentials: Mapping[str, object]) -> "ProviderConfig":
+        if credentials.get("profile", "knowledge") != "knowledge":
+            raise KnowledgeError("invalid_key")
         url = normalize_url(
             credentials.get("api_base_url"),
             allow_http=credentials.get("allow_insecure_http") == "yes",

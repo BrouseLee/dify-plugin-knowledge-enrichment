@@ -1,6 +1,6 @@
 # Tests
 
-Run from the repository root after installing `requirements.txt`.
+Run from the repository root after installing `requirements.txt` and the test dependency `jsonschema==4.25.1`.
 
 ```bash
 INSTALL_METHOD=local python -m unittest discover -v

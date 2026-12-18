@@ -156,6 +156,9 @@ class KnowledgeClient:
             raise KnowledgeError("scan_timeout")
         return min(self.config.timeout, remaining)
 
+    def account_bytes(self, size: int, is_zip: bool) -> None:
+        """Hook for unified node budgets."""
+
     def _read(
         self,
         method: str,
@@ -195,5 +198,6 @@ class KnowledgeClient:
                     self.check_deadline()
                     if len(body) + len(chunk) > max_bytes:
                         raise KnowledgeError("original_too_large" if is_zip else "invalid_response")
+                    self.account_bytes(len(chunk), is_zip)
                     body.extend(chunk)
         return body

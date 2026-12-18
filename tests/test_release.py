@@ -68,3 +68,35 @@ class ReleaseTests(TestCase):
                         z.writestr(".env", "unexpected")
                 with self.assertRaises(ValueError):
                     verify(fn)
+
+    def test_unified_workflows_have_safe_bindings(self):
+        folder = Path("examples/unified")
+        self.assertEqual({p.stem for p in folder.glob("*.yml")}, {"minimal", "best-effort", "external-file"})
+        for path in folder.glob("*.yml"):
+            graph = yaml.safe_load(path.read_text(encoding="utf-8"))["workflow"]["graph"]
+            nodes = {n["id"]: n["data"] for n in graph["nodes"]}
+            self.assertEqual(len(nodes), len(graph["nodes"]))
+            for edge in graph["edges"]:
+                self.assertIn(edge["source"], nodes)
+                self.assertIn(edge["target"], nodes)
+            ((tool_id, tool),) = [(i, n) for i, n in nodes.items() if n["type"] == "tool"]
+            self.assertEqual(tool["tool_name"], "enrich_knowledge")
+            self.assertFalse(tool.get("credential_id"))
+            self.assertIs(tool["retry_config"]["retry_enabled"], False)
+            self.assertTrue({"api_key", "source_secret", "allowed_dataset_ids"}.isdisjoint(tool["tool_parameters"]))
+            cfg = tool["tool_configurations"]
+            external = path.stem == "external-file"
+            self.assertEqual(
+                cfg["policy"], dict(type="constant", value="best_effort" if path.stem == "best-effort" else "strict")
+            )
+            self.assertEqual(cfg["output"]["value"], "export_document" if external else "internal")
+            if external:
+                rid, field = tool["tool_parameters"]["evidence"]["value"]
+                self.assertEqual(
+                    (nodes[rid]["type"], field, nodes[rid]["dataset_ids"]), ("knowledge-retrieval", "result", [])
+                )
+                self.assertTrue(any(n.get("variable_selector") == [tool_id, "files"] for n in nodes.values()))
+            (end,) = [n for n in nodes.values() if n["type"] == "end"]
+            outputs = [o["variable"] for o in end["outputs"]]
+            self.assertEqual(len(outputs), len(set(outputs)))
+            self.assertTrue({"status", "result", "files", "data"} <= set(outputs))
