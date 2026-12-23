@@ -38,7 +38,7 @@ def verify(path, signed=False):
                 raise ValueError("Sensitive pattern " + entry.filename)
         m = yaml.safe_load(z.read("manifest.yaml"))
         if (
-            m["version"] != "0.3.0"
+            m["version"] != "0.3.1"
             or m["author"] != "brouselee"
             or m["meta"]["arch"] != ["amd64"]
             or m["meta"]["minimum_dify_version"] != "1.15.0"

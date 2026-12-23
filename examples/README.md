@@ -1,6 +1,6 @@
 # Workflow examples · 示例工作流
 
-Install `brouselee/knowledge-enrichment:0.3.0` first. Each tool uses `brouselee/knowledge-enrichment/knowledge-enrichment`. Dependencies are intentionally empty for local packages. Bind the installed credential and any retrieval settings after import. Changing authors requires a fresh binding.
+Install `brouselee/knowledge-enrichment` 0.3.0 or 0.3.1 first. The YAML `version` field describes the Dify DSL. Each tool uses `brouselee/knowledge-enrichment/knowledge-enrichment`. Dependencies are intentionally empty for local packages. Bind the installed credential and any retrieval settings after import. Changing authors requires a fresh binding.
 
 ## Single-node examples · 单节点示例
 

@@ -2,11 +2,13 @@
 
 [English](../README.md) · [隐私说明](../PRIVACY.md) · [第三方声明](../THIRD_PARTY_NOTICES.md)
 
-在 Workflow 中可靠新增一篇文档，写入前可按原件精确查重，写入后可追踪索引。v0.3.0 面向自托管 Dify 1.15.0、1.21.0 已初始化的内部 Classic 知识库。其他版本、Cloud、外部知识库直接写入和 Pipeline 不在验证范围内。普通模式无需生成式模型或独立存储。
+在 Workflow 中可靠新增一篇文档，写入前可按原件精确查重，写入后可追踪索引。v0.3.1 面向自托管 Dify 1.15.0、1.21.0 已初始化的内部 Classic 知识库。其他版本、Cloud、外部知识库直接写入和 Pipeline 不在验证范围内。普通模式无需生成式模型或独立存储。
 
-插件身份为 `brouselee/knowledge-enrichment:0.3.0`。[源码仓库](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment)。仅支持上述两版单节点 Linux amd64 全新安装和受控替换。最低版本 1.15.0 是安装下限。未验收中间版本、Cloud、arm64 和集群。
+插件身份为 `brouselee/knowledge-enrichment:0.3.1`。[源码仓库](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment)。仅支持上述两版单节点 Linux amd64 全新安装和受控替换。仅导出时也要限制签名链接、执行历史和文件接收者的访问权限。最低版本 1.15.0 是安装下限。未验收中间版本、Cloud、arm64 和集群。
 
-## 知识自动补充 · v0.3.0
+安装与使用问题请联系维护者 [2468436218@qq.com](mailto:2468436218@qq.com)。安全问题请通过 [GitHub 私密报告](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/security/advisories/new) 提交。请勿附上密钥、签名链接或私人文档。
+
+## 知识自动补充 · v0.3.1
 
 Start → 知识自动补充 → End。输入文本、Markdown 文本或单个原生 UTF-8 TXT，正文上限 1 MiB。读取文件需设置可信 Dify 文件源 files_origin。内部档案按下文配置，单库可省略 UUID，多库必须指定。仅导出选择 export_only，知识库地址、密钥、允许列表和来源密钥留空，跳过下面第 2、3 步。
 
@@ -14,11 +16,25 @@ Start → 知识自动补充 → End。输入文本、Markdown 文本或单个�
 
 文件导出可选 TXT、Markdown 或 JSON。文件和结构化数据各自序列化后不超过 1 MiB。原生检索空数组无法证明成功，gap_only 暂返回待审，review_draft 可显式生成待审稿。导出不会更新外部知识库。持有效签名链接者可能跨工作区下载文件，请限制分发和有效期。
 
-索引等待窗口到期且仍未完成时返回 indexing_pending，查询异常时返回 partial_success。两者均保留已创建回执。未决核对返回 insufficient_evidence 时继续保留原操作号，禁止重发。详见源码中的[工具契约](../docs/contract.md)、[结果结构](../docs/result.schema.json)和[六个示例](../examples/README.md)。
+索引等待窗口到期且仍未完成时返回 indexing_pending，查询异常时返回 partial_success。两者均保留已创建回执。未决核对返回 insufficient_evidence 时继续保留原操作号，禁止重发。0.3.1 沿用 0.3.0 的工具接口与示例。详见[工具契约](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/blob/v0.3.0/docs/contract.md)、[结果结构](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/blob/v0.3.0/docs/result.schema.json)和[六个示例](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/blob/v0.3.0/examples/README.md)。
+
+## 混合文档知识库
+
+建议使用只保存 UTF-8 TXT 原件的专用 Classic 库。可以输入带 Markdown 语法的**文本**。以 .md、PDF 或 DOCX 文件保存的原件即使已完成分段索引，也无法按 TXT 原件核验。
+
+| 知识库或工具 | 预期行为 |
+| --- | --- |
+| 两种索引方式，至多 12 篇 | 主工具要求完整核验。即使某篇 TXT 命中，只要另有不支持的原件，仍可能返回 insufficient_evidence。best_effort 和 preview_only 也适用。 |
+| 经济型，超过 12 篇 | 主工具返回 insufficient_evidence，不新增。 |
+| 高质量，超过 12 篇 | 不支持的原件入围即阻断新增。如果六份入围原件均为可核验的 TXT，其他检查也通过，best_effort 在未命中时仍可能新增。未入围的文件可能重复。strict 未命中转审核。 |
+| check_duplicate | 覆盖不完整时，已验证的命中可返回 duplicate。未命中则返回 inconclusive。 |
+| write_text | 直接新增，可能重复。核验不完整时禁止自动转入此工具。 |
+
+先判断 status，再看匹配 ID。遇到 insufficient_evidence、inconclusive 或 review_required 转人工审核。主工具查看 result.errors，旧查重工具查看 coverage。不要用重试写入来弥补证据缺口。
 
 ## 安装与配置
 
-1. 单独核对包哈希与可信公钥指纹。保持 daemon 签名校验开启，从插件页选择本地文件安装。个人验收签名仅供隔离测试环境信任，未经 Marketplace 官方签名。
+1. 保持验签开启。强制验签的宿主会拒绝 GitHub 未签名包，校验哈希不能替代签名。若从插件页本地安装，请核对哈希和签名者，使用宿主信任的密钥签发的包。个人测试签名仅用于隔离实验。若选择 Marketplace 安装，请等对应版本上架后再核对发布者与版本。
 2. 创建内部 Classic 库，若尚无索引方式或文档形式，先在 Dify 加入一篇测试文档。到知识库 API 访问页创建最小权限密钥。
 3. 配置 Provider 的 `api_base_url`，如 `https://knowledge.example.org/v1`。确认插件运行环境可达，只在 `api_key` 输入密钥。`allowed_dataset_ids` 填一个或多个 UUID，用空白或逗号分隔，保存时逐库只读校验。HTTPS 默认验证证书。`allow_insecure_http=yes` 会让密钥和正文以明文传输，只限隔离测试。`request_timeout` 为各 I/O 阶段超时，1 至 10 秒，默认 8 秒。
 4. 从源码 examples 目录导入 YAML。每个工具节点重选凭证，关闭写入重试。先用合成数据调试，发布 Workflow 前核对目标和成员执行权限。

@@ -4,9 +4,11 @@
 
 Write one Workflow document, check original text for exact duplicates and track asynchronous indexing. The plugin needs no LLM or separate store.
 
-`brouselee/knowledge-enrichment:0.3.0` targets fresh installations and controlled replacement on single-node Linux amd64 Dify Community Edition **1.15.0 and 1.21.0**. The 1.15.0 floor does not imply coverage of intervening versions. Cloud, arm64 and clusters remain untested. [Source repository](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment).
+`brouselee/knowledge-enrichment:0.3.1` targets fresh installations and controlled replacement on single-node Linux amd64 Dify Community Edition **1.15.0 and 1.21.0**. The 1.15.0 floor does not imply coverage of intervening versions. Cloud, arm64 and clusters remain untested. [Source repository](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment).
 
-## Enrich Knowledge · v0.3.0
+For setup and support, contact [the maintainer](mailto:2468436218@qq.com) at 2468436218@qq.com. Report security issues [privately on GitHub](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/security/advisories/new). Never include API keys, signed links or private documents.
+
+## Enrich Knowledge · v0.3.1
 
 Use Start → enrich_knowledge → End. Ordinary mode accepts text, Markdown text or one native UTF-8 TXT file up to 1 MiB. Set files_origin to the trusted Dify file origin for signed TXT downloads. Disable node retries. Choose a named knowledge profile or save an export_only profile with the Knowledge fields empty. Only internal operations need steps 2 and 3 below. A single allowed dataset is selected automatically. Bind an explicit UUID for multiple targets.
 
@@ -16,12 +18,26 @@ For exports use TXT, Markdown or JSON. Exporting never updates an external knowl
 
 Treat signed file URLs as temporary credentials. Anyone with a live link may download the file across workspaces. Limit distribution and lifetime.
 
-Save the result before forwarding the Workflow. A normal wait expiry leaves an unfinished index at indexing_pending. A failed follow-up query gives partial_success. Both retain the creation receipt. If a prior operation lookup returns insufficient_evidence, keep its UUID and investigate without resending the write. See the [tool contract](docs/contract.md), [result schema](docs/result.schema.json) and [six examples](examples/README.md) in the source tree.
+Save the result before forwarding the Workflow. A normal wait expiry leaves an unfinished index at indexing_pending. A failed follow-up query gives partial_success. Both retain the creation receipt. If a prior operation lookup returns insufficient_evidence, keep its UUID and investigate without resending the write. Version 0.3.1 keeps the 0.3.0 tool interfaces and examples. See the [tool contract](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/blob/v0.3.0/docs/contract.md), [result schema](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/blob/v0.3.0/docs/result.schema.json) and [six examples](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/blob/v0.3.0/examples/README.md) in the source tree.
+
+## Choosing a knowledge base
+
+For predictable checks, use a dedicated Classic dataset of UTF-8 TXT originals. Markdown **text** is accepted. Files stored as `.md`, PDF or DOCX cannot be verified as TXT originals, even after Dify indexes their segments.
+
+| Dataset or tool | What to expect |
+| --- | --- |
+| Up to 12 documents, either index type | `enrich_knowledge` requires complete coverage. One unsupported original can yield `insufficient_evidence` even if another TXT matches. This also applies to `best_effort` and `preview_only`. |
+| More than 12, economy | The main tool returns `insufficient_evidence` without writing. |
+| More than 12, high quality | An unsupported shortlisted original blocks creation. If all six selected originals are verified TXT and other checks pass, `best_effort` may create on a miss even when other files remain outside the shortlist. `strict` sends a miss for review. |
+| `check_duplicate` | A verified match can yield `duplicate` with incomplete coverage. A miss with incomplete coverage yields `inconclusive`. |
+| `write_text` | Creates directly and can add a duplicate. Never route an inconclusive check here automatically. |
+
+Check `status` before acting on match IDs. Send `insufficient_evidence`, `inconclusive` and `review_required` to a reviewer. Inspect `result.errors` for the main tool and `coverage` for the legacy check. Do not retry a write to fill a gap in the evidence.
 
 ## Install
 
-1. Verify the checksum and signer independently. Keep daemon verification enabled and upload the local package in Plugins. A personal test signature is for an isolated lab only and carries no Marketplace endorsement.
-2. Initialize an internal Classic dataset with a sample document. External and pipeline datasets are unsupported. Create a least-privilege Knowledge API key.
+1. Keep signature verification enabled. An unsigned GitHub package will be rejected by a host that requires signatures. A checksum verifies the file against a trusted digest and does not sign it. For local installation, verify the checksum and signer, then upload a package signed by a key your host trusts. Use personal test signatures only in isolated labs. For Marketplace installation, wait until the listing is available and verify the publisher and version in Plugins.
+2. Initialize an internal Classic dataset with a sample document. External and pipeline datasets are unsupported. Open the knowledge base API Access page and create a Knowledge API key limited to the intended datasets.
 3. Set the provider’s **api_base_url** to a trusted Service API reachable from the runtime, e.g. `https://knowledge.example.org/v1`. Enter the key only in **api_key**. List permitted UUIDs in **allowed_dataset_ids** separated by spaces or commas. Saving checks each dataset. Enforce network egress restrictions. **allow_insecure_http=yes** exposes credentials and content in transit. Reserve it for isolated tests. **request_timeout** is 1–10 seconds per I/O phase, default 8.
 4. Import a Workflow from the source examples. Select credentials in each tool, disable write retries and test with synthetic text. For retrieval, bind the same library and embedding model. Missed retrieval can cause duplicate writes.
 

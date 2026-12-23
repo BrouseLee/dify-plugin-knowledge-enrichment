@@ -66,7 +66,7 @@ class SDKTests(unittest.TestCase):
 
     def test_bilingual_registration_and_credential_schema(self):
         self.assertEqual(version("dify-plugin"), "0.9.1")
-        self.assertEqual(self.registration.configuration.version, "0.3.0")
+        self.assertEqual(self.registration.configuration.version, "0.3.1")
         self.assertEqual(self.provider_config.identity.name, PROVIDER)
         self.assertEqual(
             {item.identity.name for item in self.provider_config.tools},

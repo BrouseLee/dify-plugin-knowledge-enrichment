@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Added the Marketplace `rag` tag and clarified installation, support and privacy disclosures.
+- Documented when mixed originals prevent creation and when candidate checks can miss duplicates.
+- Kept the four tools, dependencies, Workflow bindings, limits and result schema 1.1 unchanged.
+
 ## 0.3.0
 
 - Added single-node normal-mode enrichment with strict, explicit best_effort and preview_only. Mixed retrieval verifies at most six large-library originals and can miss duplicates. Disable retries.

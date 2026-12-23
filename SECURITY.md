@@ -1,10 +1,10 @@
 # Security and reporting
 
-The supported release line is 0.3.0 for `brouselee/knowledge-enrichment`. See [deployment limits](docs/compatibility.md).
+The supported release line is 0.3.x for `brouselee/knowledge-enrichment`. See [deployment limits](docs/compatibility.md).
 
 ## Report privately
 
-Use [GitHub Private Vulnerability Reporting](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/security/advisories/new) in the public source repository. Open Security and select **Report a vulnerability**. The link is reserved for the public repository and requires activation at launch. If the form is unavailable, keep details private and notify your local operator. Never use public issues, discussions or pull requests for security reports.
+Use [GitHub Private Vulnerability Reporting](https://github.com/BrouseLee/dify-plugin-knowledge-enrichment/security/advisories/new) in the public source repository. Open Security and select **Report a vulnerability**. If the form is unavailable, keep details private and notify your local operator. Never use public issues, discussions or pull requests for security reports.
 
 Include the version, package hash, Dify version, minimal synthetic input, expected behavior and a redacted receipt. Never post keys, signed URLs, document bodies, credential exports or private logs. Rotate any exposed key and suspend affected Workflows while checking stored names and Dify audit history.
 
