@@ -1,5 +1,9 @@
 # Classic 知识库 API 兼容性
 
+This build targets CE 1.21.0. Earlier 1.15.0 observations are historical. See [original formats](original-formats.md) for opt-in Markdown checks and the default TXT limits.
+
+v0.4.0 的 [read_document](read-document.md) 使用单库元数据、两次文档详情与单篇 ZIP 导出，限定绑定的 Classic 自动分段 TXT。下表还记录了其他工具和历史 API 调研的能力。读工具不接受自定义分段或原生 Markdown 文件。
+
 在隔离的 Dify 1.21.0 与 1.15.0 上创建合成样本。1.21.0 使用逐库 Key，1.15.0 使用工作区 Key。预览、ZIP、列表和自定义元数据均通过 Service API 验证。
 
 | 方案 | 1.21.0 实测 | 1.15.0 实测 | 决策 |

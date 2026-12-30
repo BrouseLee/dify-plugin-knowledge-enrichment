@@ -63,7 +63,11 @@ class ProviderConfig:
 
     @classmethod
     def from_credentials(cls, credentials: Mapping[str, object]) -> "ProviderConfig":
-        if credentials.get("profile", "knowledge") != "knowledge":
+        if (
+            credentials.get("profile", "knowledge") != "knowledge"
+            or credentials.get("reader_document_id")
+            or credentials.get("reader_api_key")
+        ):
             raise KnowledgeError("invalid_key")
         url = normalize_url(
             credentials.get("api_base_url"),

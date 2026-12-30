@@ -1,0 +1,71 @@
+identity:
+  name: read_document
+  author: brouselee
+  label:
+    en_US: Read Document
+    zh_Hans: 读取规则原件
+description:
+  human:
+    en_US: Read one approved Classic TXT or Markdown original up to 8192 UTF-8 bytes. Route only ok results to a trusted model.
+    zh_Hans: 读取已授权的单篇 Classic TXT 或 Markdown 原件，最多 8192 个 UTF-8 字节。仅将 ok 结果送往受信模型。
+  llm: Only for a statically bound document in a trusted Workflow.
+parameters:
+  - name: dataset_id
+    type: string
+    required: true
+    form: llm
+    label: {en_US: Dataset UUID, zh_Hans: 知识库 UUID}
+    human_description: {en_US: Fixed by the Workflow designer., zh_Hans: 由设计者固定绑定。}
+    llm_description: Fixed authorized dataset.
+  - name: document_id
+    type: string
+    required: true
+    form: llm
+    label: {en_US: Document UUID, zh_Hans: 文档 UUID}
+    human_description: {en_US: Must match the reader credential., zh_Hans: 必须与只读档案一致。}
+    llm_description: Fixed authorized document.
+  - name: expected_hash
+    type: string
+    required: false
+    form: llm
+    label: {en_US: Expected SHA-256, zh_Hans: 预期 SHA-256}
+    human_description: {en_US: Optional lowercase raw digest. Omit for dynamic reads., zh_Hans: 可选原始字节摘要（小写）。动态读取时留空。}
+    llm_description: Optional pinned version.
+  - name: readiness
+    type: select
+    required: false
+    form: form
+    default: original
+    label: {en_US: Readiness, zh_Hans: 就绪条件}
+    human_description: {en_US: Require stable original or completed indexing., zh_Hans: 选择稳定原件或等待索引完成后才允许读取。}
+    options:
+      - value: original
+        label: {en_US: Stable original, zh_Hans: 稳定原件}
+      - value: indexed
+        label: {en_US: Completed index, zh_Hans: 索引已完成}
+  - name: original_formats
+    type: select
+    required: false
+    form: form
+    default: txt_only
+    label: {en_US: Original formats, zh_Hans: 原件格式}
+    human_description:
+      en_US: TXT by default. Enable Markdown only for a trusted original.
+      zh_Hans: 默认仅 TXT。仅对受信原件启用 Markdown。
+    options:
+      - value: txt_only
+        label: {en_US: TXT only, zh_Hans: 仅 TXT}
+      - value: txt_markdown
+        label: {en_US: TXT and Markdown, zh_Hans: TXT 和 Markdown}
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    message:
+      type: string
+    result:
+      type: object
+extra:
+  python:
+    source: tools/read_document.py

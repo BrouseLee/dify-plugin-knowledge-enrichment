@@ -23,15 +23,15 @@ parameters:
   llm_description: Content (text or Markdown)
 - name: attachment
   label:
-    en_US: Or one native TXT file
-    zh_Hans: 或单个原生 TXT 文件
+    en_US: Or one TXT or enabled Markdown file
+    zh_Hans: 或单个TXT 或已启用的 Markdown 文件
   human_description:
-    en_US: Or one native TXT file
-    zh_Hans: 或单个原生 TXT 文件
+    en_US: Or one TXT or enabled Markdown file
+    zh_Hans: 或单个TXT 或已启用的 Markdown 文件
   type: file
   form: llm
   required: false
-  llm_description: Or one native TXT file
+  llm_description: Or one TXT or enabled Markdown file
 - name: output
   label:
     en_US: Output
@@ -190,6 +190,20 @@ parameters:
     label:
       en_US: Review draft
       zh_Hans: 待审草稿
+- name: original_formats
+  type: select
+  required: false
+  form: form
+  default: txt_only
+  label: {en_US: Original formats, zh_Hans: 原件格式}
+  human_description:
+    en_US: TXT by default. Enabling Markdown expands coverage and can change write decisions.
+    zh_Hans: 默认仅 TXT。启用 Markdown 会扩大核验范围，可能改变写入决策。
+  options:
+    - value: txt_only
+      label: {en_US: TXT only, zh_Hans: 仅 TXT}
+    - value: txt_markdown
+      label: {en_US: TXT and Markdown, zh_Hans: TXT 和 Markdown}
 output_schema:
   type: object
   properties:

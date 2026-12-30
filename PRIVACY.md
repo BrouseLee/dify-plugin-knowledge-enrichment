@@ -1,6 +1,14 @@
-# Privacy | Knowledge Enrichment 0.3.1
+# Privacy | Knowledge Enrichment 0.4.0
+
+The optional txt_markdown setting extends original checks and file input to UTF-8 Markdown. This can expose additional originals to the plugin during duplicate checks. Headers, hidden comments, links, code blocks and embedded data may contain sensitive material. The plugin does not resolve links. Review file access and downstream model and trace retention before opting in.
+
+## Full document output
+
+With prompt_reader, the plugin sends the dedicated key and bound identifiers to the configured Dify HTTPS service and verifies a single original in memory. The Workflow receives the entire TXT or opted-in Markdown body and identifying metadata including content hash, file ID and indexing state. A downstream LLM provider, run history, traces, exports and users with node access may receive sensitive content. Choose Only me for reader credentials and confirm actual workspace access. Limit editors and readers, obtain authorization for model processing, restrict retention and delete records at each recipient. No model is invoked by the plugin.
 
 **This plugin can process and transmit personal data.** User-provided text, files, titles, source identifiers and existing documents can contain names, contact details or other information about people. The plugin uses this information to compare originals, retrieve candidates, create a document, check its indexing state or prepare an export. The plugin author receives no usage telemetry or document content from the plugin.
+
+The optional hybrid Workflow passes synthetic filenames, natural-language rules and permitted slot IDs to the configured model. Its Code nodes process the full rule document and JSON constraints. The example does not upload file contents. Filenames can identify people, and a wrong assignment can disclose information to unintended recipients. Use synthetic inputs, review results before sharing and restrict access to prompt text, model requests and logs. Removing a credential does not erase prior runs.
 
 ## Data flows
 

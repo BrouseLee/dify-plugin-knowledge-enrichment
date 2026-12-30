@@ -28,6 +28,28 @@ credentials_for_provider:
       label:
         en_US: Export only • leave Knowledge fields blank
         zh_Hans: 仅导出，请留空知识库配置
+    - value: prompt_reader
+      label:
+        en_US: Prompt reader • one trusted document
+        zh_Hans: 只读规则原件（单篇文档）
+  reader_document_id:
+    type: text-input
+    required: false
+    label:
+      en_US: Reader document UUID
+      zh_Hans: 只读文档 UUID
+    help:
+      en_US: Prompt reader only. Enter one document UUID and exactly one allowed dataset.
+      zh_Hans: 仅读取档案使用。填入一个文档 UUID，允许的知识库也只填一个。
+  reader_api_key:
+    type: secret-input
+    required: false
+    label:
+      en_US: Dedicated reader key
+      zh_Hans: 只读档案专用密钥
+    help:
+      en_US: Prompt reader only. Use HTTPS and a dedicated key. Leave the regular Knowledge API key blank.
+      zh_Hans: 仅读取档案使用。要求 HTTPS 及专用密钥，普通知识库密钥留空。
   api_base_url:
     type: text-input
     required: false
@@ -107,6 +129,7 @@ tools:
 - tools/write_text.yaml
 - tools/get_indexing_status.yaml
 - tools/check_duplicate.yaml
+- tools/read_document.yaml
 extra:
   python:
     source: provider/knowledge-enrichment.py

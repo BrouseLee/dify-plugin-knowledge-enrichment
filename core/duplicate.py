@@ -12,6 +12,7 @@ from core.client import KnowledgeClient
 from core.config import uuid_string
 from core.errors import KnowledgeError
 from core.fingerprint import MAX_TEXT_BYTES, NORMALIZATION_VERSION, Fingerprints, fingerprint_text, utf8_text
+from core.formats import TXT_ONLY, accepts, original_formats, validate_markdown
 from core.service import _index_status, classic_index_settings
 
 PAGE_LIMIT = 4
@@ -34,8 +35,11 @@ class Candidate:
     enabled: bool | None
     archived: bool | None
 
-    def source_identity(self) -> tuple[str, str | None, int | None]:
-        return self.id, self.file_id, self.size
+    extension: str | None
+
+    def source_identity(self) -> tuple[str, str | None, int | None, str | None]:
+        # Each accepted extension maps to exactly one MIME type.
+        return self.id, self.file_id, self.size, self.extension
 
 
 @dataclass
@@ -97,7 +101,7 @@ class Observation:
     reached_end: bool = False
 
 
-def _candidate(row: object, secret: str) -> Candidate:
+def _candidate(row: object, secret: str, formats: str = TXT_ONLY) -> Candidate:
     if not isinstance(row, dict):
         raise KnowledgeError("invalid_response")
     doc_id = uuid_string(row.get("id"))
@@ -110,7 +114,7 @@ def _candidate(row: object, secret: str) -> Candidate:
     file_id = None
     size = None
     if row.get("data_source_type") == "upload_file" and isinstance(file, dict):
-        if file.get("extension") == "txt" and file.get("mime_type") == "text/plain":
+        if accepts(file.get("extension"), file.get("mime_type"), formats):
             size_value = file.get("size")
             if (
                 expected_id
@@ -126,6 +130,7 @@ def _candidate(row: object, secret: str) -> Candidate:
         _index_status(row.get("indexing_status"), secret),
         row["enabled"] if type(row.get("enabled")) is bool else None,
         row["archived"] if type(row.get("archived")) is bool else None,
+        file["extension"] if file_id else None,
     )
 
 
@@ -134,6 +139,7 @@ def _observe(
     dataset_id: str,
     coverage: Coverage,
     *,
+    formats: str,
     verifying: bool = False,
 ) -> Observation:
     observation = Observation()
@@ -167,7 +173,7 @@ def _observe(
         if not verifying:
             coverage.total_documents = total
         for row in rows:
-            document = _candidate(row, client.config.api_key)
+            document = _candidate(row, client.config.api_key, formats)
             if document.id in seen:
                 raise KnowledgeError("pagination_changed")
             seen.add(document.id)
@@ -191,6 +197,7 @@ def _compare(
     dataset_id: str,
     match_mode: str,
     expected: str,
+    formats: str,
 ) -> None:
     try:
         classic_index_settings(client.get_dataset(dataset_id))
@@ -199,7 +206,7 @@ def _compare(
             result.status = "rejected"
         raise
 
-    first = _observe(client, dataset_id, result.coverage)
+    first = _observe(client, dataset_id, result.coverage, formats=formats)
     if not first.reached_end:
         _record_limit(result, "scan_limit")
     matched: dict[str, str] = {}
@@ -211,6 +218,8 @@ def _compare(
                 raise KnowledgeError("original_too_large")
             archive = client.download_document_zip(dataset_id, candidate.id, MAX_ARCHIVE_BYTES)
             original = read_original(archive, candidate.size)
+            if candidate.extension == "md":
+                validate_markdown(original)
             verified = getattr(fingerprint_text(original), match_mode)
         except KnowledgeError as error:
             if error.code in {
@@ -232,7 +241,7 @@ def _compare(
         if verified == expected:
             matched[candidate.id] = verified
 
-    second = _observe(client, dataset_id, result.coverage, verifying=True)
+    second = _observe(client, dataset_id, result.coverage, formats=formats, verifying=True)
     if (
         first.total != second.total
         or first.reached_end != second.reached_end
@@ -263,12 +272,14 @@ def check_duplicate(
     dataset_id: object,
     text: object,
     match_mode: object = None,
+    formats: object = None,
 ) -> DuplicateResult:
     started = monotonic()
     result = DuplicateResult()
     before = client.requests_attempted
     prior = client.scan_deadline
     try:
+        selected = original_formats(formats)
         target = result.dataset_id = client.config.require_dataset(dataset_id)
         mode = "normalized" if match_mode is None else match_mode
         if mode not in ("raw", "normalized"):
@@ -282,7 +293,7 @@ def check_duplicate(
         result.status = "inconclusive"
         client.scan_deadline = started + MAX_SECONDS
         with Timeout(MAX_SECONDS, KnowledgeError("scan_timeout")):
-            _compare(client, result, target, mode, expected)
+            _compare(client, result, target, mode, expected, selected)
             client.check_deadline()
     except KnowledgeError as error:
         if error.code == "scan_timeout":

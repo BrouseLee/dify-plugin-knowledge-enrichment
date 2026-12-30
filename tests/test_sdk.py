@@ -66,11 +66,11 @@ class SDKTests(unittest.TestCase):
 
     def test_bilingual_registration_and_credential_schema(self):
         self.assertEqual(version("dify-plugin"), "0.9.1")
-        self.assertEqual(self.registration.configuration.version, "0.3.1")
+        self.assertEqual(self.registration.configuration.version, "0.4.0")
         self.assertEqual(self.provider_config.identity.name, PROVIDER)
         self.assertEqual(
             {item.identity.name for item in self.provider_config.tools},
-            {"write_text", "get_indexing_status", "check_duplicate", "enrich_knowledge"},
+            {"write_text", "get_indexing_status", "check_duplicate", "enrich_knowledge", "read_document"},
         )
         self.assertIsNone(self.registration.get_tool_cls(PROVIDER, PROVIDER))
         for text in (self.provider_config.identity.label, self.provider_config.identity.description):

@@ -1,5 +1,7 @@
 # Core
 
+- `reader.py` verifies one authorized TXT original for read_document with a separate 8192-byte budget.
+
 - `config.py` normalizes provider configuration and validates dataset UUIDs and batch IDs.
 - `client.py` implements fixed-origin Classic Knowledge API requests and transport error classification.
 - `service.py` builds write receipts, checks ambiguous results with read-only requests, and parses batch indexing responses.

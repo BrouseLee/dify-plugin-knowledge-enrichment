@@ -1,4 +1,12 @@
-# Verification for 0.3.0
+# Verification for 0.4.0
+
+This build targets CE 1.21.0. Earlier 1.15.0 observations are historical. See [original formats](original-formats.md) for opt-in Markdown checks and the default TXT limits.
+
+On each scoped CE version, compare the same six published legacy applications and the same 60 synthetic cases before replacement, with the candidate and after restoring 0.3.1. Confirm five tools in the candidate and four after rollback. Check every case against its original expectations, including write counts and read-only resolution of uncertain outcomes. See [development](development.md) and [compatibility](compatibility.md).
+
+In a separate controlled experiment, updating one synthetic TXT changed both the semantic guidance and slot priority on the same published Workflow while indexing continued. On each version, the revised example assigned 10 of 12 batches correctly and accepted two incorrect assignments. Valid slot IDs alone cannot establish relevance. See the [limitations](../examples/hybrid/README.md). These results apply only to the synthetic exercise.
+
+## Historical checks on 0.3.0
 
 Run the [local checks](development.md) from a clean source checkout. Keep the runtime pins separate from Ruff and jsonschema, which are development tools. Verify the signed package against the reviewed source and an independently trusted key.
 

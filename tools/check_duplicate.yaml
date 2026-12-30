@@ -52,6 +52,20 @@ parameters:
         label:
           en_US: Normalized text
           zh_Hans: 规范文本
+  - name: original_formats
+    type: select
+    required: false
+    form: form
+    default: txt_only
+    label: {en_US: Original formats, zh_Hans: 原件格式}
+    human_description:
+      en_US: TXT by default. Enabling Markdown expands coverage and can change write decisions.
+      zh_Hans: 默认仅 TXT。启用 Markdown 会扩大核验范围，可能改变写入决策。
+    options:
+      - value: txt_only
+        label: {en_US: TXT only, zh_Hans: 仅 TXT}
+      - value: txt_markdown
+        label: {en_US: TXT and Markdown, zh_Hans: TXT 和 Markdown}
 output_schema:
   type: object
   properties:

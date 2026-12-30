@@ -7,11 +7,15 @@ from core.adapters import validate_profile
 from core.client import KnowledgeClient
 from core.config import ProviderConfig
 from core.errors import KnowledgeError
+from core.reader import validate_reader
 
 
 class KnowledgeEnrichmentProvider(ToolProvider):
     def _validate_credentials(self, credentials: dict[str, Any]) -> None:
         try:
+            if credentials.get("profile") == "prompt_reader":
+                validate_reader(credentials)
+                return
             if validate_profile(credentials) == "export_only":
                 return
             config = ProviderConfig.from_credentials(credentials)

@@ -1,6 +1,14 @@
 # Workflow examples · 示例工作流
 
-Install `brouselee/knowledge-enrichment` 0.3.0 or 0.3.1 first. The YAML `version` field describes the Dify DSL. Each tool uses `brouselee/knowledge-enrichment/knowledge-enrichment`. Dependencies are intentionally empty for local packages. Bind the installed credential and any retrieval settings after import. Changing authors requires a fresh binding.
+Templates keep the TXT default. On CE 1.21.0, explicitly select txt_markdown on each relevant tool node to include trusted Markdown originals. Keep manual review for model decisions.
+
+The six existing examples support 0.3.1 and 0.4.0. The [dynamic rule example](prompt/README.md) requires the new reader. The YAML `version` field describes the Dify DSL. Each tool uses `brouselee/knowledge-enrichment/knowledge-enrichment`. Dependencies are intentionally empty for local packages. Bind the installed credential and any retrieval settings after import. Changing authors requires a fresh binding.
+
+## Reader examples · 读取示例
+
+The [prompt loader](prompt/README.md) and [hybrid classifier](hybrid/README.md) require 0.4.0 and a separate reader credential. Both are controlled demonstrations. Valid model output can still be wrong. Require human review.
+
+两个读取示例均须隔离试用。混合示例的 12 批合成输入中仍有两批错误通过，不能直接驱动业务操作。
 
 ## Single-node examples · 单节点示例
 

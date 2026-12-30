@@ -10,6 +10,7 @@ from core.config import uuid_string
 from core.duplicate import MAX_DOCUMENTS, _candidate, check_duplicate
 from core.errors import KnowledgeError
 from core.fingerprint import MAX_TEXT_BYTES
+from core.formats import TXT_ONLY, accepts, validate_markdown
 from core.mixed import LIMIT, METHODS, rank, retrieve
 from core.service import classic_index_settings
 
@@ -22,6 +23,7 @@ class MeteredClient(KnowledgeClient):
         self.phase = "preflight"
         self.names = {}
         self.initial = {}
+        self.formats = TXT_ONLY
         self.sent = False
         self.recovery = None
         self.check_until = deadline
@@ -97,7 +99,7 @@ class MeteredClient(KnowledgeClient):
     def scan_documents(self, dataset_id, page, limit):
         response = super().scan_documents(dataset_id, page, limit)
         for row in response.get("data", []):
-            candidate = _candidate(row, self.config.api_key)
+            candidate = _candidate(row, self.config.api_key, self.formats)
             i = candidate.id
             name = row.get("name")
             if (
@@ -134,7 +136,7 @@ def settings(d, *, lookup=False):
     return technique, form
 
 
-def verify(client, target, i, expected, listed=None):
+def verify(client, target, i, expected, listed=None, *, formats=TXT_ONLY):
     def snapshot(first=None):
         d = first if first is not None else client.get_document(target, i)
         f = (d.get("data_source_info") or {}).get("upload_file") or {}
@@ -142,8 +144,7 @@ def verify(client, target, i, expected, listed=None):
             uuid_string(d.get("id")) != i
             or d.get("data_source_type") != "upload_file"
             or not uuid_string(f.get("id"))
-            or f.get("extension") != "txt"
-            or f.get("mime_type") != "text/plain"
+            or not accepts(f.get("extension"), f.get("mime_type"), formats)
             or type(f.get("size")) is not int
             or not 0 <= f["size"] <= MAX_TEXT_BYTES
         ):
@@ -156,17 +157,27 @@ def verify(client, target, i, expected, listed=None):
             or not d["indexing_status"]
         ):
             raise KnowledgeError("invalid_response")
-        return (uuid_string(f["id"]), f["size"], d["name"], d["enabled"], d["archived"], d["indexing_status"])
+        return (
+            uuid_string(f["id"]),
+            f["size"],
+            f["extension"],
+            d["name"],
+            d["enabled"],
+            d["archived"],
+            d["indexing_status"],
+        )
 
     before = snapshot(client.recovery if client.sent else None)
-    if listed and before[:5] != listed:
+    if listed and before[:6] != listed:
         raise KnowledgeError("drift")
     body = read_original(client.download_document_zip(target, i, MAX_ARCHIVE_BYTES), before[1])
+    if before[2] == "md":
+        validate_markdown(body)
     after = snapshot()
     # An active worker can advance the index during the download.
-    if before[:5] != after[:5]:
+    if before[:6] != after[:6]:
         raise KnowledgeError("drift")
-    return body == expected, after[3] and not after[4] and after[5] == "completed", after[2], after[5]
+    return body == expected, after[4] and not after[5] and after[6] == "completed", after[3], after[6]
 
 
 def inspect(client, target, text, digest, marker, e, technique):
@@ -196,13 +207,13 @@ def inspect(client, target, text, digest, marker, e, technique):
             raise KnowledgeError("pagination_changed")
         ids = []
         for r in rows:
-            c = _candidate(r, client.config.api_key)
+            c = _candidate(r, client.config.api_key, client.formats)
             name = r.get("name")
             if not isinstance(name, str) or keyword not in name or c.id in ids:
                 raise KnowledgeError("invalid_response")
             if c.enabled is None or c.archived is None or not c.indexing_status or not name.strip():
                 raise KnowledgeError("invalid_response")
-            entry = (c.file_id, c.size, name, c.enabled, c.archived)
+            entry = (*c.source_identity()[1:], name, c.enabled, c.archived)
             if listing.setdefault(c.id, entry) != entry:
                 raise KnowledgeError("drift")
             ids.append(c.id)
@@ -219,13 +230,13 @@ def inspect(client, target, text, digest, marker, e, technique):
             client.phase = "small"
             client.initial = listing
             e["scope"] = "bounded_listing"
-            res = check_duplicate(client, target, text, "raw")
+            res = check_duplicate(client, target, text, "raw", client.formats)
             if res.error_code in ("budget", "request_timeout", "scan_timeout", "drift"):
                 raise KnowledgeError(res.error_code)
             if (
                 res.coverage.total_documents != total
                 or set(recent) != set(client.names)
-                or any(client.names[i] != listing[i][2] for i in recent)
+                or any(client.names[i] != listing[i][3] for i in recent)
             ):
                 raise KnowledgeError("drift")
             e.update(
@@ -252,7 +263,7 @@ def inspect(client, target, text, digest, marker, e, technique):
             if (token in name) != (i in finger) or (marker and (marker in name) != (i in sources)):
                 raise KnowledgeError("drift")
 
-        for i, (_, _, name, _, _) in listing.items():
+        for i, (_, _, _, name, _, _) in listing.items():
             check_locator(i, name)
         e["source_ids"] = sources
         pending = [uuid_string(r["id"]) for r in rows if r.get("indexing_status") != "completed"]
@@ -269,7 +280,7 @@ def inspect(client, target, text, digest, marker, e, technique):
         if overflow:
             raise KnowledgeError("budget")
         for i in pool[:LIMIT]:
-            same, active, name, _ = verify(client, target, i, raw, listing.get(i))
+            same, active, name, _ = verify(client, target, i, raw, listing.get(i), formats=client.formats)
             e["checked"] += 1
             e.setdefault("verified_ids", []).append(i)
             check_locator(i, name)

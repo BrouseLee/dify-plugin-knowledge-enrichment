@@ -9,6 +9,7 @@ from core.adapters import export, input_text, readable, source_marker, upstream,
 from core.adaptive import MeteredClient, inspect, settings, verify
 from core.config import ProviderConfig, uuid_string
 from core.errors import KnowledgeError
+from core.formats import original_formats
 from core.mixed import LIMIT, METHODS
 from core.service import _index_status, get_indexing_status, stored_document_name, write_text
 
@@ -239,6 +240,7 @@ def run(c, p):
             elif output == "internal":
                 r["decision"]["policy"] = p.get("policy", "strict")
                 with MeteredClient(config, usage, deadline) as client:
+                    client.formats = original_formats(p.get("original_formats"))
                     status = internal(client, p, c, t, r)
             else:
                 raise KnowledgeError("invalid_response")

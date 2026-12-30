@@ -1,0 +1,2 @@
+# Preserve the exact mixed-line-ending, trailing-space UTF-8 control.
+example.txt -text whitespace=-trailing-space

@@ -23,6 +23,7 @@ class CheckDuplicateTool(Tool):
                     tool_parameters.get("dataset_id"),
                     tool_parameters.get("text"),
                     tool_parameters.get("match_mode"),
+                    tool_parameters.get("original_formats"),
                 )
 
         result = receipt.as_result()

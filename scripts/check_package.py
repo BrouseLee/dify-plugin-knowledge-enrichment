@@ -17,6 +17,7 @@ provider/knowledge-enrichment.py provider/knowledge-enrichment.yaml
 tools/check_duplicate.py tools/check_duplicate.yaml tools/get_indexing_status.py tools/get_indexing_status.yaml
 tools/write_text.py tools/write_text.yaml
 core/mixed.py core/adaptive.py core/enrichment.py core/adapters.py tools/enrich_knowledge.py tools/enrich_knowledge.yaml
+core/reader.py core/formats.py tools/read_document.py tools/read_document.yaml
 """.split()
 )
 
@@ -33,12 +34,13 @@ def verify(path, signed=False):
             if entry.filename in EXPECTED and data != Path(entry.filename).read_bytes():
                 raise ValueError("Source drift " + entry.filename)
             if re.search(
-                rb"-----BEGIN [A-Z ]*PRIVATE KEY|(?:dataset|sk|app)-[a-zA-Z0-9]{20,}|/root/|/home/|127\.0\.0\.1", data
+                rb"-----BEGIN [A-Z ]*PRIVATE KEY|(?:dataset|sk|app)-[a-zA-Z0-9]{20,}|/ro[o]t/|/ho[m]e/|127\.0\.0\.1",
+                data,
             ):
                 raise ValueError("Sensitive pattern " + entry.filename)
         m = yaml.safe_load(z.read("manifest.yaml"))
         if (
-            m["version"] != "0.3.1"
+            m["version"] != "0.4.0"
             or m["author"] != "brouselee"
             or m["meta"]["arch"] != ["amd64"]
             or m["meta"]["minimum_dify_version"] != "1.15.0"

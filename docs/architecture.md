@@ -1,4 +1,10 @@
-# Knowledge Enrichment 0.3.0
+# Knowledge Enrichment 0.4.0
+
+This build targets CE 1.21.0. Earlier 1.15.0 observations are historical. See [original formats](original-formats.md) for opt-in Markdown checks and the default TXT limits.
+
+The [reader](read-document.md) uses core/reader.py to validate one bound document and its single-entry ZIP. It emits the exact UTF-8 original only on success. The [hybrid example](../examples/hybrid/README.md) handles policy parsing, model calls and slot assignment in the Workflow. The plugin cannot approve decisions or edit prompts.
+
+## Existing write path
 
 A Workflow calls `enrich_knowledge` once. The plugin holds per-call state in memory. It uses the configured Dify APIs and the dataset's existing retrieval models. It adds no database, model service, lock or background process. Dify workers handle asynchronous indexing.
 

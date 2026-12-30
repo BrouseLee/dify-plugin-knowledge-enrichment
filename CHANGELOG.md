@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Added read_document for one explicitly authorized Classic TXT or Markdown original, with a separate prompt_reader credential, optional raw digest pin and index readiness check.
+- Added the optional original_formats selector to read_document, check_duplicate and enrich_knowledge. TXT remains the default. Native Markdown attachments and exact cross-format checks are opt-in. This build targets CE 1.21.0.
+- Preserved the four existing tools, ordinary enrichment schema 1.1, dependencies and six legacy Workflow templates.
+- Added controlled prompt and hybrid Workflow examples. A well-formed model answer can still place unrelated material in a valid slot. Require human review. See [reader limits](docs/read-document.md) and [rollback](docs/compatibility.md).
+
 ## 0.3.1
 
 - Added the Marketplace `rag` tag and clarified installation, support and privacy disclosures.

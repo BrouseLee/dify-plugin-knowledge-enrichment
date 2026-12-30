@@ -13,14 +13,20 @@ from gevent import Timeout
 from core.config import normalize_url, uuid_string
 from core.errors import KnowledgeError
 from core.fingerprint import MAX_TEXT_BYTES, utf8_text
+from core.formats import TXT_ONLY, accepts, original_formats, validate_markdown
 from core.service import stored_document_name
 
 
 def validate_profile(c):
     profile = c.get("profile", "knowledge")
-    if profile not in ("export_only", "knowledge") or (
-        profile == "export_only"
-        and any(c.get(k) for k in ("api_key", "api_base_url", "allowed_dataset_ids", "source_secret"))
+    if (
+        c.get("reader_document_id")
+        or c.get("reader_api_key")
+        or profile not in ("export_only", "knowledge")
+        or (
+            profile == "export_only"
+            and any(c.get(k) for k in ("api_key", "api_base_url", "allowed_dataset_ids", "source_secret"))
+        )
     ):
         raise KnowledgeError("profile_invalid")
     files_origin(c)
@@ -55,15 +61,15 @@ def readable(title, operation, digest, marker):
     return clean[: 200 - len(suffix)].rstrip(" .") + suffix
 
 
-def read_file(file, credentials, usage):
+def read_file(file, credentials, usage, formats=TXT_ONLY):
     bad = KnowledgeError("file_invalid")
     origin = files_origin(credentials)
     if not origin or not isinstance(file, File) or not file.url.startswith(origin + "/files/") or len(file.url) > 2048:
         raise bad
+    ext = (file.extension or "").lower().removeprefix(".")
     if (
-        file.mime_type != "text/plain"
-        or not (file.filename or "").lower().endswith(".txt")
-        or (file.extension or "").lower().lstrip(".") != "txt"
+        not accepts(ext, file.mime_type, formats)
+        or not (file.filename or "").lower().endswith("." + ext)
         or not file.size
         or not 0 < file.size <= MAX_TEXT_BYTES
     ):
@@ -95,7 +101,7 @@ def read_file(file, credentials, usage):
                 r.status_code != 200
                 or r.headers.get("content-encoding", "identity").strip().lower() != "identity"
                 or r.headers.get("content-type", "").split(";")[0].strip().lower()
-                not in ("text/plain", "application/octet-stream")
+                not in (file.mime_type, "application/octet-stream")
                 or int(r.headers.get("content-length", file.size)) != file.size
             ):
                 raise bad
@@ -106,17 +112,20 @@ def read_file(file, credentials, usage):
                 usage["file_bytes"] = len(body)
     if len(body) != file.size:
         raise bad
+    if ext == "md":
+        return validate_markdown(bytes(body))
     return body.decode("utf-8-sig")
 
 
 def input_text(p, c, usage):
+    formats = original_formats(p.get("original_formats"))
     f = p.get("attachment")
     t = p.get("content")
     if f is not None and f != "":
         if t:
             raise KnowledgeError("invalid_text")
         try:
-            t = read_file(f, c, usage)
+            t = read_file(f, c, usage, formats)
         except Exception:
             raise KnowledgeError("file_invalid") from None
     raw = utf8_text(t)

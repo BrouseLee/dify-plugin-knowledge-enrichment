@@ -1,11 +1,15 @@
 # 知识自动补充 · 普通模式契约 1.1
 
+启用 txt_markdown 时，列表、详情、附件元数据必须符合受支持的扩展名与 MIME 配对。MD 为 md 与 text/markdown，附件响应允许对应媒体类型或 application/octet-stream。MD 保留 BOM。默认 TXT 规则见下文。元数据不支持时不将缺失证据当作未命中。
+
+v0.4.0 保留本契约及原有四工具。独立的 [read_document](read-document.md) 使用专用 prompt_reader 档案及回执 1.0，禁止该档案写入或导出文件。请勿用下方普通模式 Schema 验证读取结果。
+
 适用工具 `enrich_knowledge`，Provider `brouselee/knowledge-enrichment/knowledge-enrichment`。面板只提供普通模式，`form: llm` 是 Dify 工具的变量参数声明。插件不会调用生成式模型。高质量知识库的向量召回依赖该库自己的嵌入配置。
 
 ## 配置和日常使用
 
 1. 在同一插件内建立有业务名称的凭证。内部写入选择 `knowledge`（旧凭证缺省值），填写 `api_base_url`、`api_key` 和用空格或逗号分隔的 `allowed_dataset_ids`。单库示例可命名为“值班手册”。多库须给节点传明确 UUID，允许绑定 Start 变量。每次调用重新校验白名单和库配置，不枚举其他库。
-2. 仅导出选择 `export_only`，留空 Knowledge 地址、Key、白名单和来源密钥。若要读 TXT，单独填写 `files_origin`，如 `https://files.example.org`，不含路径或查询，去除配置首尾空白并规范主机名。默认 HTTPS，测试内网显式允许 HTTP。Knowledge 请求超时 `request_timeout` 为 1–10 秒，默认 8 秒，服从更短的阶段期限。
+2. 仅导出选择 `export_only`，留空 Knowledge 地址、Key、白名单和来源密钥。若要读附件，单独填写 `files_origin`，如 `https://files.example.org`，不含路径或查询，去除配置首尾空白并规范主机名。默认 HTTPS，测试内网显式允许 HTTP。Knowledge 请求超时 `request_timeout` 为 1–10 秒，默认 8 秒，服从更短的阶段期限。
 3. 导入 `examples/unified/minimal.yml`，配置本工作区凭证，关闭自动重试。Start 的 content → 知识自动补充 → End。先以 `preview_only` 核查目标，日常新增保留默认 `strict`。库较大时未命中进入审核，不要求另加条件、循环或代码节点。
 4. 若允许有限漏查，可在单个高质量知识库使用 `examples/unified/best-effort.yml`。该流程已明确选择 best_effort，请先用合成正文确认目标，保存结果并关闭外层与节点重试。旧实验参数 candidate_based 在所有输出路径均被拒绝，迁移时须明确重选。
 5. 导入 `examples/unified/external-file.yml`，选择本地已配置的外部知识库和仅导出凭证。Start 正文同时用于检索和导出。Knowledge Retrieval.result → evidence，files → Document Extractor → End.extracted。示例输出提供的正文。模板已移除环境绑定，导入警告需检查，保存草稿后发布。本地验收通过原生接口绑定后运行。
@@ -14,7 +18,7 @@
 
 | 层 | 实现 | 职责 |
 |---|---|---|
-| Input Adapter | tools/enrich_knowledge.py、core/adapters.py | 凭证和输入预检、限长 TXT、外部证据分类 |
+| Input Adapter | tools/enrich_knowledge.py、core/adapters.py | 凭证和输入预检、限长 TXT 与可选 MD、外部证据分类 |
 | Knowledge Processing | core/fingerprint.py、core/adapters.py | 原始 UTF-8、SHA-256、来源 HMAC、标题处理 |
 | Retrieval & Verification | core/mixed.py、adaptive.py、duplicate.py、archive.py、client.py | 观测列表、分段检索、原件 ZIP、身份快照、计量 |
 | Knowledge Policy Engine | core/enrichment.py 的 decide、internal、run | 从证据得出决定，写前再检查，区分未决和已创建 |
@@ -27,7 +31,8 @@
 | 名称 | 类型及缺省 | 规则 |
 |---|---|---|
 | content | string | 非空 UTF-8，文本或 Markdown 原文，与 attachment 二选一 |
-| attachment | file | 一个 Dify 原生 TXT，本地上传 |
+| original_formats | select，txt_only | txt_markdown 同时扩展附件与原件查重。新建仍使用 create-by-text |
+| attachment | file | 一个 Dify 原生 TXT 或显式启用的 MD，本地上传 |
 | output | select，internal | internal、export_document、export_data 互斥 |
 | dataset_id | string | 仅 internal，白名单恰好一项时可省略 |
 | title | string，Knowledge note | 内部逻辑标题，最多 1024 UTF-8 字节，物理名称另限长 |
@@ -77,7 +82,7 @@
 | 大库检查 | ≤24 次，12 秒，≤6 个原件，ZIP 合计 4 MiB，响应合计 8 MiB |
 | 小库检查 | ≤24 次，12 秒，≤12 个原件，响应合计 20 MiB，预算耗尽、漂移或请求超时立即中止，发包前拒绝的请求不计次 |
 | 单个 ZIP | ≤1 MiB + 64 KiB，解压后 ≤1 MiB |
-| 节点 | 32 次、30 秒，包含原生 TXT 请求和插件内部网络调用。阶段计时受总期限约束。创建前已用 ≤27 次且剩余 ≥10 秒，POST 最长 5 秒。预留资源仍不足以完成核对时返回未知 |
+| 节点 | 32 次、30 秒，包含原生附件请求和插件内部网络调用。阶段计时受总期限约束。创建前已用 ≤27 次且剩余 ≥10 秒，POST 最长 5 秒。预留资源仍不足以完成核对时返回未知 |
 
 计量从工具开始至结果构造，宿主排队、SDK 传送文件、上游检索节点和用户下载不计入。单次限时、总量和响应计数同时生效。默认 TLS，禁止跟随重定向。
 
